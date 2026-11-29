@@ -19,6 +19,7 @@ struct Result {
     bool sum_ok;                       // сума лічильників клієнтів == глобальний allowed
     bool inv_ok;                       // усі інваріанти виконано
     double wall_ms, cpu_ms;
+    long mem_kb;                       // піковий розмір пам'яті процесу, КБ
 };
 Result run_limiter(Mode mode, int K, const Params& p);
 }

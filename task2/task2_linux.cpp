@@ -158,6 +158,7 @@ Result run_limiter(Mode mode, int K, const Params& p) {
 
     Result r{};
     r.mode = mode; r.K = c.K; r.wall_ms = w1 - w0; r.cpu_ms = c1 - c0;
+    r.mem_kb = peak_mem_kb();
     if (mode == Mode::SEQ || mode == Mode::LOCAL_REDUCE) {
         for (auto& w : ws) { r.allowed += w.allowed; r.rejected += w.rejected; }
     } else { r.allowed = c.g_allowed; r.rejected = c.g_rejected; }
