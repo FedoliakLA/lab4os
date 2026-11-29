@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include "generator_linux.h"
 namespace rl {
 enum class Mode { SEQ, UNSAFE, SYNC, SYNC_ALT, LOCAL_REDUCE };
 const char* mode_name(Mode m);
@@ -19,7 +20,8 @@ struct Result {
     bool sum_ok;                       // сума лічильників клієнтів == глобальний allowed
     bool inv_ok;                       // усі інваріанти виконано
     double wall_ms, cpu_ms;
+    double work_ms;                    // найдовший час циклу обробки серед потоків (Twork), мс
     long mem_kb;                       // піковий розмір пам'яті процесу, КБ
 };
-Result run_limiter(Mode mode, int K, const Params& p);
+Result run_limiter(Mode mode, int K, const Params& p, const Dataset& ds);
 }

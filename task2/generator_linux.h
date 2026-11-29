@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include <vector>
 // Детермінований генератор запитів (однаковий алгоритм у Windows і Linux).
 // splitmix64; запит i залежить тільки від (seed, i), тож масив не потрібен.
 struct Request { uint32_t client; int64_t ts_us; };
@@ -19,5 +20,16 @@ inline Request request_at(uint64_t seed, uint64_t i) {
     r.ts_us = (int64_t)i * kStepUs + (int64_t)((h & 0xFFFFFFFFULL) % (uint64_t)kStepUs);
     return r;
 }
-// Контрольна сума набору: FNV-1a-подібне згортання 64-бітних слів (client, ts) перших n запитів
-uint64_t dataset_checksum(uint64_t seed, uint64_t n);
+
+// Набір даних у пам'яті: 2 байти на запит (клієнт і джитер мітки). Генерується ДО вимірювання,
+// тому час генерації не входить у час жодного режиму.
+struct Dataset {
+    std::vector<uint8_t> client, jitter;
+    uint64_t n = 0;
+    inline Request at(uint64_t i) const {
+        Request r; r.client = client[i]; r.ts_us = (int64_t)i * kStepUs + jitter[i]; return r;
+    }
+};
+void build_dataset(Dataset& d, uint64_t seed, uint64_t n);
+// Контрольна сума набору: FNV-1a-подібне згортання 64-бітних слів (client, ts)
+uint64_t dataset_checksum(const Dataset& d);
